@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.local
+*.log
+.DS_Store
+.cache/
+
+# Rendered images (throwaway, auto-deleted after MAX_AGE_H hours)
+public/renders/

@@ -1,0 +1,42 @@
+# Reference compose for the IG downtime renderer. Mirrors the automation
+# receiver's pattern: a Traefik-routed container, env from .env, restart on
+# failure.
+#
+# The Frankfurt box already runs Traefik. Two things MUST be reconciled with
+# what's already on the box rather than blindly applied:
+#   1) the `networks:` entry must be the SAME external network Traefik watches
+#      (the one automation.exit1.dev / live-eu join).
+#   2) the Traefik `entrypoints` + `tls.certresolver` label values must match
+#      the names the existing automation service uses. Only the router/service
+#      name and the Host() rule are new here.
+services:
+  ig-renderer:
+    build: .
+    image: exit1-ig-renderer
+    container_name: exit1-ig-renderer
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ig-renderer-renders:/app/public/renders
+    networks:
+      - proxy   # <-- set to Traefik's external network name on this box
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ig-renderer.rule=Host(`render.exit1.dev`)"
+      # entrypoint + certresolver: COPY these names from the automation service.
+      - "traefik.http.routers.ig-renderer.entrypoints=websecure"
+      - "traefik.http.routers.ig-renderer.tls.certresolver=le"
+      - "traefik.http.services.ig-renderer.loadbalancer.server.port=3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:'+(process.env.PORT||3000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  ig-renderer-renders:

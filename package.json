@@ -1,0 +1,18 @@
+{
+  "name": "exit1-ig-downtime-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "exit1.dev downtime -> Instagram image renderer (HTML to PNG via headless Chrome)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file=.env server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.19.0",
+    "puppeteer": "^23.0.0"
+  }
+}
